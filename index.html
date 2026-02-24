@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8-Week Dependency Mapping Programme | S&P Carve-Out</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Playfair+Display:wght@700;900&family=Work+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --teal-primary: #028090;
+            --teal-secondary: #00A896;
+            --mint-accent: #02C39A;
+            --navy: #1E2761;
+            --dark: #2C3E50;
+            --light: #F5F5F5;
+            --white: #FFFFFF;
+            --warning: #F96167;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            overflow-x: hidden;
+            background: var(--light);
+        }
+
+        .slide {
+            min-height: 100vh;
+            padding: 4rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            scroll-snap-align: start;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--navy);
+            color: white;
+            padding: 1rem 2rem;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        nav h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .nav-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background: var(--mint-accent);
+            transform: scale(1.5);
+        }
+
+        /* Title Slide */
+        .title-slide {
+            background: linear-gradient(135deg, var(--navy) 0%, #0D4F5F 100%);
+            color: white;
+            text-align: center;
+            padding-top: 8rem;
+        }
+
+        .title-slide h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.8rem;
+            color: var(--mint-accent);
+            margin-bottom: 2rem;
+            font-weight: 300;
+            animation: fadeInUp 1s ease 0.2s backwards;
+        }
+
+        .title-slide .meta {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            animation: fadeInUp 1s ease 0.4s backwards;
+        }
+
+        /* Section Headers */
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--navy);
+            margin-bottom: 2rem;
+            letter-spacing: -1px;
+        }
+
+        h3 {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--teal-primary);
+            margin-bottom: 1rem;
+        }
+
+        /* Content Cards */
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--teal-primary);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        .card.success {
+            border-left-color: var(--mint-accent);
+            background: linear-gradient(135deg, rgba(2,195,154,0.05) 0%, rgba(255,255,255,1) 100%);
+        }
+
+        .card.warning {
+            border-left-color: var(--warning);
+            background: linear-gradient(135deg, rgba(249,97,103,0.05) 0%, rgba(255,255,255,1) 100%);
+        }
+
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .feature {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--teal-primary), var(--mint-accent));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .feature:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .feature p {
+            color: var(--dark);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Week Cards */
+        .week-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .week-card {
+            background: linear-gradient(135deg, var(--teal-primary), var(--teal-secondary));
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(2,128,144,0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .week-card:nth-child(2) { background: linear-gradient(135deg, var(--teal-secondary), var(--mint-accent)); }
+        .week-card:nth-child(3) { background: linear-gradient(135deg, var(--mint-accent), #0D9488); }
+        .week-card:nth-child(4) { background: linear-gradient(135deg, #0D9488, #0F766E); }
+
+        .week-card:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+
+        .week-number {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .week-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .week-task {
+            font-size: 0.9rem;
+            opacity: 0.95;
+        }
+
+        /* Sprint Structure */
+        .sprint-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 6px solid var(--teal-primary);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+        }
+
+        .sprint-section:nth-child(2) { border-left-color: var(--mint-accent); }
+        .sprint-section:nth-child(3) { border-left-color: var(--teal-secondary); }
+
+        .sprint-section h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sprint-icon {
+            font-size: 1.5rem;
+        }
+
+        .sprint-items {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .sprint-items li {
+            padding: 0.5rem 0;
+            padding-left: 2rem;
+            position: relative;
+        }
+
+        .sprint-items li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--teal-primary);
+            font-weight: bold;
+        }
+
+        /* Do/Don't Lists */
+        .do-dont-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .do-list, .dont-list {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .do-list {
+            border-top: 6px solid var(--mint-accent);
+        }
+
+        .dont-list {
+            border-top: 6px solid var(--warning);
+        }
+
+        .do-list h3 {
+            color: var(--mint-accent);
+        }
+
+        .dont-list h3 {
+            color: var(--warning);
+        }
+
+        .list-items {
+            list-style: none;
+            padding: 0;
+        }
+
+        .list-items li {
+            padding: 0.8rem 0;
+            padding-left: 2.5rem;
+            position: relative;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .list-items li:last-child {
+            border-bottom: none;
+        }
+
+        .do-list .list-items li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--mint-accent);
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .dont-list .list-items li::before {
+            content: '✗';
+            position: absolute;
+            left: 0;
+            color: var(--warning);
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--teal-primary), var(--teal-secondary));
+            color: white;
+            padding: 2.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(2,128,144,0.3);
+        }
+
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--mint-accent);
+        }
+
+        .stat-desc {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Steps */
+        .steps {
+            counter-reset: step;
+        }
+
+        .step {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            position: relative;
+            padding-left: 5rem;
+            counter-increment: step;
+        }
+
+        .step::before {
+            content: counter(step);
+            position: absolute;
+            left: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2.5rem;
+            height: 2.5rem;
+            background: var(--teal-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .step h3 {
+            margin-bottom: 0.3rem;
+        }
+
+        .step p {
+            color: var(--dark);
+            opacity: 0.8;
+        }
+
+        /* Success Slide */
+        .success-slide {
+            background: linear-gradient(135deg, var(--navy) 0%, #0D4F5F 100%);
+            color: white;
+        }
+
+        .success-slide h2 {
+            color: white;
+            text-align: center;
+        }
+
+        .success-items {
+            list-style: none;
+            padding: 0;
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+
+        .success-items li {
+            padding: 1.5rem;
+            padding-left: 4rem;
+            position: relative;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            border-left: 4px solid var(--mint-accent);
+        }
+
+        .success-items li::before {
+            content: '✓';
+            position: absolute;
+            left: 1.5rem;
+            font-size: 1.5rem;
+            color: var(--mint-accent);
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 1.2rem;
+            font-style: italic;
+            color: var(--mint-accent);
+            margin-top: 3rem;
+            opacity: 0.9;
+        }
+
+        /* Questions Slide */
+        .questions-slide {
+            text-align: center;
+        }
+
+        .questions-slide h2 {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+        }
+
+        .questions-slide .subtitle {
+            font-size: 1.5rem;
+            color: var(--teal-primary);
+            margin-bottom: 3rem;
+        }
+
+        .questions-slide .meta {
+            font-family: 'Space Mono', monospace;
+            color: var(--dark);
+            opacity: 0.6;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .week-cards,
+            .do-dont-grid,
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            .title-slide h1 {
+                font-size: 2.5rem;
+            }
+
+            .nav-dots {
+                display: none;
+            }
+        }
+
+        /* Scroll Progress */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--teal-primary), var(--mint-accent));
+            z-index: 1001;
+            transition: width 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <nav>
+        <h1>S&P CARVE-OUT | 8-WEEK PROGRAMME</h1>
+        <div class="nav-dots" id="navDots"></div>
+    </nav>
+
+    <!-- Slide 1: Title -->
+    <section class="slide title-slide">
+        <div class="container">
+            <h1>8-Week Dependency<br>Mapping Programme</h1>
+            <p class="subtitle">Task Force Overview</p>
+            <p class="meta">S&P Carve-Out | February - April 2026</p>
+        </div>
+    </section>
+
+    <!-- Slide 2: Thank You -->
+    <section class="slide">
+        <div class="container">
+            <h2>Thank You for Discovery Submissions</h2>
+            
+            <div class="card success">
+                <h3>✓ Discovery Forms Completed</h3>
+                <p>Excellent foundation with <strong>115+ discovery responses</strong> across <strong>9 domains</strong></p>
+            </div>
+
+            <div class="card">
+                <h3>🚀 Next Phase: Detailed Dependency Mapping</h3>
+                <p>8-week structured programme to identify every product, service, and dependency</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 3: The Challenge -->
+    <section class="slide">
+        <div class="container">
+            <h2>The Challenge</h2>
+            
+            <div class="card warning">
+                <p style="font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem;">
+                    ⚠️ Incomplete inventory = Missed dependencies = Migration risks
+                </p>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature">
+                    <div class="feature-icon">📋</div>
+                    <h3>Complete Capture</h3>
+                    <p>Every S&P-provided product, service, and system must be captured</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🔗</div>
+                    <h3>Dependency Mapping</h3>
+                    <p>What connects to what, what breaks if missing</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">👥</div>
+                    <h3>Support Models</h3>
+                    <p>S&P specialist vs in-house capability</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">⭐</div>
+                    <h3>Prioritization</h3>
+                    <p>Must Have vs Should Have vs Could Have</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 4: 8-Week Solution -->
+    <section class="slide">
+        <div class="container">
+            <h2>Our Solution: 8-Week Structured Programme</h2>
+            <p style="margin-bottom: 2rem; font-size: 1.1rem;">Progressive weekly structure with clear goals and deliverables</p>
+            
+            <div class="week-cards">
+                <div class="week-card">
+                    <div class="week-number">WEEKS 1-2</div>
+                    <div class="week-title">Inventory</div>
+                    <div class="week-task">List all products & services</div>
+                </div>
+                <div class="week-card">
+                    <div class="week-number">WEEKS 3-4</div>
+                    <div class="week-title">Dependencies</div>
+                    <div class="week-task">Map S&P dependencies & contracts</div>
+                </div>
+                <div class="week-card">
+                    <div class="week-number">WEEKS 5-6</div>
+                    <div class="week-title">Strategy</div>
+                    <div class="week-task">Identify alternatives & migration approach</div>
+                </div>
+                <div class="week-card">
+                    <div class="week-number">WEEKS 7-8</div>
+                    <div class="week-title">Prioritization</div>
+                    <div class="week-task">Apply MoSCoW & finalize roadmap</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 5: Weekly Meeting Structure -->
+    <section class="slide">
+        <div class="container">
+            <h2>Weekly Meeting Structure: Sprint Style</h2>
+            <p style="margin-bottom: 2rem; font-size: 1.1rem; color: var(--teal-primary); font-weight: 600;">
+                Every Wednesday | Review + Plan approach
+            </p>
+            
+            <div class="sprint-section">
+                <h3><span class="sprint-icon">📊</span> START: Review</h3>
+                <ul class="sprint-items">
+                    <li>What was completed last week?</li>
+                    <li>What was NOT completed? Why?</li>
+                    <li>What blockers exist? (dependencies, access, info gaps)</li>
+                </ul>
+            </div>
+
+            <div class="sprint-section">
+                <h3><span class="sprint-icon">💬</span> MIDDLE: Discussion</h3>
+                <ul class="sprint-items">
+                    <li>Review findings from week's work</li>
+                    <li>Clarify ambiguities, answer questions</li>
+                    <li>Collaborate on complex dependencies</li>
+                </ul>
+            </div>
+
+            <div class="sprint-section">
+                <h3><span class="sprint-icon">📅</span> END: Planning</h3>
+                <ul class="sprint-items">
+                    <li>Agree this week's backlog items</li>
+                    <li>Assign owners for each task</li>
+                    <li>Set target completion dates</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 6: The Tracker -->
+    <section class="slide">
+        <div class="container">
+            <h2>Your Tool: 8-Week Dependency Tracker</h2>
+            <p style="margin-bottom: 2rem; font-size: 1.1rem;">Excel workbook with 26 columns organized by week</p>
+            
+            <div class="card">
+                <h3>📄 Discovery Data (YELLOW)</h3>
+                <p>Your original form responses - reference only</p>
+            </div>
+
+            <div class="card">
+                <h3>📦 Products Section (GREEN)</h3>
+                <p>15 rows to list specific products (AWS EC2, Salesforce, etc.)</p>
+            </div>
+
+            <div class="card">
+                <h3>🔧 Services Section (GREEN)</h3>
+                <p>15 rows to list specific services (backup, monitoring, etc.)</p>
+            </div>
+
+            <div class="card">
+                <h3>🔗 Reference Links (COLUMN 1)</h3>
+                <p>Add links to architecture diagrams, specs, documentation</p>
+            </div>
+
+            <div class="card">
+                <h3>📊 Weekly Columns (2-26)</h3>
+                <p>Complete assigned columns each week (color-coded)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 7: Week 1 Priority -->
+    <section class="slide" style="background: #E3F2FD;">
+        <div class="container">
+            <h2>Week 1 Priority: Completeness Over Detail</h2>
+            
+            <div class="do-dont-grid">
+                <div class="do-list">
+                    <h3>✓ DO</h3>
+                    <ul class="list-items">
+                        <li>List EVERY product and service</li>
+                        <li>Break down broad items (e.g., 'Cloud' → AWS EC2, RDS, S3)</li>
+                        <li>Add Reference Links to diagrams</li>
+                        <li>Focus on Column 2 (Product Name) first</li>
+                        <li>Add rows if you need more than 15+15</li>
+                    </ul>
+                </div>
+
+                <div class="dont-list">
+                    <h3>✗ DON'T</h3>
+                    <ul class="list-items">
+                        <li>Rush to fill all 26 columns</li>
+                        <li>Skip items you're unsure about</li>
+                        <li>Use broad categories (be specific!)</li>
+                        <li>Forget to link documentation</li>
+                        <li>Stop at 15 rows if you have more</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 8: Why Completeness Matters -->
+    <section class="slide">
+        <div class="container">
+            <h2>Why Completeness Matters</h2>
+            
+            <div class="card warning">
+                <h3>⚠️ Missing One Dependency = Migration Risk</h3>
+                <p style="font-size: 1.1rem;">Incomplete inventory leads to missed dependencies, surprise costs, and Day 1 failures</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Dependency Coverage</div>
+                    <div class="stat-desc">Needed for accurate risk assessment</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">Month 3</div>
+                    <div class="stat-label">Handoff to 3rd Party</div>
+                    <div class="stat-desc">Complete map needed for roadmap creation</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">Jan 2027</div>
+                    <div class="stat-label">TSA Exit Deadline</div>
+                    <div class="stat-desc">No room for missed dependencies</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 9: Reference Links -->
+    <section class="slide">
+        <div class="container">
+            <h2>Reference Links: Column 1</h2>
+            <p style="margin-bottom: 2rem; font-size: 1.1rem;">Link supporting documentation for each product/service</p>
+            
+            <div class="feature-grid">
+                <div class="feature">
+                    <div class="feature-icon">📐</div>
+                    <h3>Architecture Diagrams</h3>
+                    <p>Visio, Draw.io, Lucidchart</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📋</div>
+                    <h3>Technical Specs</h3>
+                    <p>Excel, Word, PDF documents</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🌐</div>
+                    <h3>Network Diagrams</h3>
+                    <p>Data flow, topology diagrams</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📄</div>
+                    <h3>Documentation</h3>
+                    <p>Wiki pages, runbooks, contracts</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 2rem;">
+                <h3>Example Format</h3>
+                <p><strong>Single link:</strong> https://sharepoint.com/architecture/diagram.vsdx</p>
+                <p style="margin-top: 0.5rem;"><strong>Multiple links:</strong> Arch: https://...; Contract: \\fileserver\...</p>
+                <p style="margin-top: 1rem; font-style: italic; color: var(--teal-primary);">Note: Repository locations email coming soon</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 10: Getting Started -->
+    <section class="slide">
+        <div class="container">
+            <h2>Getting Started This Week</h2>
+            
+            <div class="steps">
+                <div class="step">
+                    <h3>Open the Tracker</h3>
+                    <p>Find your domain tab (e.g., 'EDM-Infrastructure and Cloud')</p>
+                </div>
+                <div class="step">
+                    <h3>Review Discovery Data</h3>
+                    <p>See YELLOW rows with your original form responses</p>
+                </div>
+                <div class="step">
+                    <h3>List Products</h3>
+                    <p>Fill GREEN rows in Section 2 (15 rows for products)</p>
+                </div>
+                <div class="step">
+                    <h3>List Services</h3>
+                    <p>Fill GREEN rows in Section 3 (15 rows for services)</p>
+                </div>
+                <div class="step">
+                    <h3>Add Reference Links</h3>
+                    <p>Column 1 - link to architecture diagrams and specs</p>
+                </div>
+                <div class="step">
+                    <h3>Wednesday Meeting</h3>
+                    <p>Bring questions, blockers, and progress update</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 11: Success Criteria -->
+    <section class="slide success-slide">
+        <div class="container">
+            <h2>What Success Looks Like</h2>
+            
+            <ul class="success-items">
+                <li>Every S&P dependency captured and documented</li>
+                <li>Migration risks identified and prioritized</li>
+                <li>Complete roadmap ready for Month 3 handoff</li>
+                <li>No surprises on Day 1 after TSA exit</li>
+            </ul>
+
+            <p class="tagline">Together, we'll build the complete dependency map needed for a successful carve-out</p>
+        </div>
+    </section>
+
+    <!-- Slide 12: Questions -->
+    <section class="slide questions-slide">
+        <div class="container">
+            <h2>Questions?</h2>
+            <p class="subtitle">See you Wednesday for Week 1 Kickoff</p>
+            <p class="meta">IT Carve Out Lead</p>
+        </div>
+    </section>
+
+    <script>
+        // Navigation dots
+        const slides = document.querySelectorAll('.slide');
+        const navDots = document.getElementById('navDots');
+        const scrollProgress = document.getElementById('scrollProgress');
+
+        // Create navigation dots
+        slides.forEach((slide, index) => {
+            const dot = document.createElement('div');
+            dot.className = 'nav-dot';
+            if (index === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => {
+                slide.scrollIntoView({ behavior: 'smooth' });
+            });
+            navDots.appendChild(dot);
+        });
+
+        // Update active dot and scroll progress on scroll
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    const scrollPercentage = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+                    scrollProgress.style.width = scrollPercentage + '%';
+
+                    // Update active dot
+                    const scrollPosition = window.scrollY + window.innerHeight / 2;
+                    slides.forEach((slide, index) => {
+                        const slideTop = slide.offsetTop;
+                        const slideBottom = slideTop + slide.offsetHeight;
+                        const dot = navDots.children[index];
+                        
+                        if (scrollPosition >= slideTop && scrollPosition < slideBottom) {
+                            dot.classList.add('active');
+                        } else {
+                            dot.classList.remove('active');
+                        }
+                    });
+
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const currentSlide = Array.from(slides).findIndex(slide => {
+                const rect = slide.getBoundingClientRect();
+                return rect.top >= 0 && rect.top < window.innerHeight / 2;
+            });
+
+            if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+                e.preventDefault();
+                if (currentSlide < slides.length - 1) {
+                    slides[currentSlide + 1].scrollIntoView({ behavior: 'smooth' });
+                }
+            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                if (currentSlide > 0) {
+                    slides[currentSlide - 1].scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        });
+    </script>
+</body>
+</html>
